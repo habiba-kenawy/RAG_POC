@@ -1,0 +1,56 @@
+# RAG advisor POC: progress log
+
+## 22 December 2026
+
+### Goal and scope
+
+- Agreed to build a learning POC that answers questions about European open-data maturity documents in the Microsoft Foundry playground.
+- Chose a flow using Blob Storage, an Azure Container Apps ingestion job, Azure AI Search and a Foundry agent. Answers must include verifiable PDF page citations.
+- Deferred SharePoint integration, persistent memory, user sign-in, private networking and a separate application. This is not a production-ready governed advisor.
+- Agreed to start with one PDF before expanding to all 13, subject to the capacity of the free Search service.
+
+### Azure resources and budget
+
+- Identified an existing Foundry project in UAE North.
+- Found that the subscription's free Search quota was already in use. The owner granted access to the existing shared service, `advisor-search-lab-01`, in Central US, and approved creating a separate index.
+- Confirmed that the service had one of three index slots in use. No POC index was created.
+- Agreed to use the existing `stsharepointragpoc01` storage account in Sweden Central and its `raw-documents` container.
+- Agreed that model processing may occur outside the UAE. The resulting data locations are Sweden for source PDFs, Central US for the Search index, and potentially other locations for model processing.
+- Set a monthly resource-group budget of $50 with alerts at $25, $40 and $50. Alerts do not stop spending and do not cover the Search service in the owner's resource group.
+- Reported approximately $49.99 of credit remaining and 22 days left at that time.
+
+### Evaluation
+
+- Created a draft workbook with 20 questions based on the EU documents, including three questions designed to test when the advisor should say it lacks evidence.
+- Used the original reference workbook for question structure only; its answers are not an answer key for the EU documents.
+
+## 23 December 2026
+
+### Pilot document and evaluation
+
+- Uploaded and verified `2025_odm_methodology.pdf` in the existing Blob container.
+- Reviewed two rows of the draft evaluation workbook. A fuller review is deferred, so the questions remain draft.
+
+### Azure setup
+
+- The subscription owner registered the `Microsoft.App` resource provider, enabling Container Apps setup.
+- Checked for existing Container Apps environments; none were visible in the subscription.
+- Deployed `gpt-4.1-mini` and `text-embedding-3-small` in the existing Foundry project using Global Standard. Both deployments report success.
+- Used the Azure pricing calculator for an illustrative chat workload of 1 million input tokens and 200,000 output tokens per month. The displayed estimate was $0.72 per month; actual usage and costs may differ.
+- The calculator displayed **“Pricing is not available for your selection in this region”** for the embedding model. Its price remains to be confirmed; this message alone does not establish that the deployed model is unavailable.
+- Clarified that UAE North is the Foundry resource's region, while Global Standard model requests can be processed in other Azure regions. General availability and deployment geography are different concepts.
+- Created a Foundry connection to the shared Search service using project managed identity. The portal reported that it could not assign the required `Search Index Data Contributor` role, so the connection is not yet verified.
+- Confirmed that the owner assigned the Search contributor roles to the user's account; the Foundry project managed identity still needs separately approved access.
+- With the user's approval, assigned `Search Index Data Contributor` on the shared Search service to the project managed identity. The assignment is visible, but the connection has not yet been tested end to end. This service-level role permits data changes across the shared service's indexes.
+- Added a document register as the starting point for ingestion. The planned job will read the hosted register and process registered PDFs found in Blob; missing PDFs must be reported.
+- Agreed to test actual group-ID filters with simulated users. This demonstrates retrieval filtering but is not real document security because user group membership is not verified.
+- Agreed fictional test scopes for two specialist documents; the rest are shared. Three dedicated Entra test groups are needed, but none have been created yet.
+- Tried to check the hosted workbook through Microsoft Graph. The current CLI directory reported that it lacks a SharePoint license; access from the workbook's own directory remains to be verified.
+- Paused before editing the register because the local file may sync to the hosted copy; the user has not yet confirmed whether to edit it in place or create a separate draft.
+
+## Overall progress
+
+- **Available:** Foundry project, two model deployments, a shared free Search service, Blob Storage and one pilot PDF.
+- **Still to build:** Prepare the hosted register, create test groups, a separate Search index and the Container Apps ingestion job; connect the index to the Foundry agent and verify cross-region retrieval.
+- **Still to prove:** Accurate page citations, hybrid retrieval, simulated group-ID filtering, useful answers and appropriate abstention. The full evaluation workbook still needs review.
+- **Cost controls:** Budget alerts are configured, but they do not stop charges. Confirm embedding and infrastructure costs before creating further resources.
