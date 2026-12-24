@@ -48,9 +48,23 @@
 - Tried to check the hosted workbook through Microsoft Graph. The current CLI directory reported that it lacks a SharePoint license; access from the workbook's own directory remains to be verified.
 - Paused before editing the register because the local file may sync to the hosted copy; the user has not yet confirmed whether to edit it in place or create a separate draft.
 
+## 24 December 2026
+
+- Created a separate local register draft outside the synced project folder; the original and hosted register were not modified.
+- The user created three test groups and supplied their object IDs, which were added to the draft. Azure CLI verified the group names, IDs and security-group status in the POC subscription directory.
+- The draft assigns 11 shared documents and two fictional specialist scopes. Retrieval tests remain unrun; simulated group filters do not verify user membership or provide real authorization.
+- The user confirmed that the hosted register opens in their browser. This does not establish programmatic access for the ingestion job.
+- **SharePoint limitation:** The attempted Microsoft Graph access from the POC directory failed because that directory reported no SharePoint license. Browser access through the work account succeeds, but unattended access from the job remains unproven and may need organizational approval. The user chose to explore storing the register in Azure Blob Storage instead; this would not demonstrate SharePoint integration.
+- After the user confirmed the draft may be stored in the POC Azure account, uploaded it to `stsharepointragpoc01`, container `raw-documents`, blob `register/EU_Document_Register_DRAFT.xlsx`. Downloaded and verified that it matches the local draft. The ingestion job and its managed-identity access have not yet been set up.
+- Agreed to use the Blob-hosted register for the pilot and defer SharePoint integration.
+- Tested local text extraction for the pilot PDF: all 18 physical pages produced text, and three sample evidence phrases were found on the expected pages. This does not yet verify table extraction or generated citations.
+- The user approved `2025_odm_methodology.pdf` for the pilot. Updated and verified the local and Blob register drafts: the pilot is included and the other 12 documents remain pending.
+- Selected Azure Container Registry for the job image; no registry has been created. The user will confirm the cost before creation.
+- Prepared local ingestion code and a Dockerfile. Ten local tests passed, including preserving a sample PDF page reference, reporting a missing approved file, and avoiding stale-chunk deletion after a failed upload. A separate check parsed the actual register. Azure connectivity, the container image, the Search index, hybrid retrieval and citations have not yet been tested end to end.
+
 ## Overall progress
 
 - **Available:** Foundry project, two model deployments, a shared free Search service, Blob Storage and one pilot PDF.
-- **Still to build:** Prepare the hosted register, create test groups, a separate Search index and the Container Apps ingestion job; connect the index to the Foundry agent and verify cross-region retrieval.
+- **Still to build:** Grant the job access to the Blob-hosted register, create a separate Search index and the Container Apps ingestion job; connect the index to the Foundry agent and verify cross-region retrieval.
 - **Still to prove:** Accurate page citations, hybrid retrieval, simulated group-ID filtering, useful answers and appropriate abstention. The full evaluation workbook still needs review.
 - **Cost controls:** Budget alerts are configured, but they do not stop charges. Confirm embedding and infrastructure costs before creating further resources.
