@@ -59,12 +59,22 @@
 - Agreed to use the Blob-hosted register for the pilot and defer SharePoint integration.
 - Tested local text extraction for the pilot PDF: all 18 physical pages produced text, and three sample evidence phrases were found on the expected pages. This does not yet verify table extraction or generated citations.
 - The user approved `2025_odm_methodology.pdf` for the pilot. Updated and verified the local and Blob register drafts: the pilot is included and the other 12 documents remain pending.
-- Selected Azure Container Registry for the job image; no registry has been created. The user will confirm the cost before creation.
+- Selected Azure Container Registry for the job image and reviewed its estimated cost before creation.
 - Prepared local ingestion code and a Dockerfile. Ten local tests passed, including preserving a sample PDF page reference, reporting a missing approved file, and avoiding stale-chunk deletion after a failed upload. A separate check parsed the actual register. Azure connectivity, the container image, the Search index, hybrid retrieval and citations have not yet been tested end to end.
+- The user created Basic Azure Container Registry `ragpochatest` in UAE North, resource group `rg-ai-training-user2`. Azure reports the deployment succeeded and the registry admin account is disabled. The registry incurs charges while it exists; no image has been built yet.
+- The user's `az acr build` upload failed with a certificate-chain error. A temporary Azure CLI process using `truststore.inject_into_ssl()` passed a read-only Blob request, but the build retry returned `TasksOperationsNotAllowed`; the original upload's TLS issue has not been conclusively resolved. No image was built.
+
+### Learning
+
+- Reviewed the ingestion pipeline: the register selects approved PDFs, page-aware extraction produces text chunks, the embedding model creates vectors, and Search stores the vectors alongside text and source metadata.
+- Learned that fixed-size chunking with overlap is a starting point, not a proven optimum; retrieval quality and page citations must be evaluated using reviewed questions and evidence.
+- Distinguished the container image (packaged code), Container Registry (image storage), and the Container Apps job (runs the image).
+- Explored a pipeline-style design, single responsibility and dependency injection, including how simulated clients allow local tests without changing Azure data.
+- Clarified that simulated group-ID filters do not verify membership or provide production authorization.
 
 ## Overall progress
 
-- **Available:** Foundry project, two model deployments, a shared free Search service, Blob Storage and one pilot PDF.
+- **Available:** Foundry project, two model deployments, a shared free Search service, Blob Storage, one pilot PDF and a Basic container registry.
 - **Still to build:** Grant the job access to the Blob-hosted register, create a separate Search index and the Container Apps ingestion job; connect the index to the Foundry agent and verify cross-region retrieval.
 - **Still to prove:** Accurate page citations, hybrid retrieval, simulated group-ID filtering, useful answers and appropriate abstention. The full evaluation workbook still needs review.
 - **Cost controls:** Budget alerts are configured, but they do not stop charges. Confirm embedding and infrastructure costs before creating further resources.
