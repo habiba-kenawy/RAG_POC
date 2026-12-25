@@ -72,9 +72,25 @@
 - Explored a pipeline-style design, single responsibility and dependency injection, including how simulated clients allow local tests without changing Azure data.
 - Clarified that simulated group-ID filters do not verify membership or provide production authorization.
 
+## 25 December 2026
+
+- The ingestion image `pilot-v2` was built and pushed to `ragpochatest` outside ACR Tasks. The user reports that it targets Linux AMD64 and runs as non-root UID 10001; the registry digest `sha256:45299f586a89474ba8312b31a75d72e2d29c3117aaa89f257280e8bdc34e30bf` was verified. The image has not yet been run in Container Apps.
+- Pulled the Dockerfile and build-context updates from the repository. The user chose the `pilot-v2` tag for the pilot after discussing digest pinning; check the tag against the verified digest before running.
+- With the user's confirmation of owner approval, the user enabled a system-assigned identity on the shared Search service and granted it `Cognitive Services OpenAI User` on the Foundry resource. Both settings were verified; vectorizer connectivity remains untested.
+- The user created the separate `eu-rag-poc-index` on the shared Free Search service. Verified its fields, 1536-dimensional HNSW vector profile and keyless vectorizer configuration using `text-embedding-3-small`; actual vectorizer calls and retrieval remain untested. The index is not yet populated.
+- Configured a manual Consumption job and submitted deployment of `rag-poc-env` and `rag-poc-ingestion` in UAE North. At the last check, the deployment was Running, the environment was Waiting, and the job was not yet visible; completion is unverified. No ingestion run has been started.
+- The environment is configured for Azure Monitor. Configure diagnostic routing to the existing Log Analytics workspace and verify the job's identity, image-pull role, runtime permissions and environment variables before starting the job.
+
+### Learning
+
+- Explored Search index attributes: retrievable returns evidence, searchable supports matching, and filterable restricts results. Vector fields aid similarity search, while passage text supplies evidence.
+- Distinguished embeddings for indexed PDF chunks from the query-time vectorizer, which embeds the user's question using the same model.
+- Compared manual and scheduled jobs: manual execution enables a controlled first test, while the current job re-embeds all approved PDFs on each run and does not detect changes.
+- Distinguished an image tag from a digest: a tag can be moved to another image, while a digest identifies a specific image.
+
 ## Overall progress
 
 - **Available:** Foundry project, two model deployments, a shared free Search service, Blob Storage, one pilot PDF and a Basic container registry.
-- **Still to build:** Grant the job access to the Blob-hosted register, create a separate Search index and the Container Apps ingestion job; connect the index to the Foundry agent and verify cross-region retrieval.
+- **Still to build:** Verify the Container Apps deployment and configure logging and job access to the Blob-hosted register, embedding model, Search index and image; connect the index to the Foundry agent and verify cross-region retrieval.
 - **Still to prove:** Accurate page citations, hybrid retrieval, simulated group-ID filtering, useful answers and appropriate abstention. The full evaluation workbook still needs review.
 - **Cost controls:** Budget alerts are configured, but they do not stop charges. Confirm embedding and infrastructure costs before creating further resources.
