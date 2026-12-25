@@ -1,0 +1,4 @@
+# Keep the build context minimal; the Dockerfile only needs requirements.txt and ingest.py
+*
+!requirements.txt
+!ingest.py
