@@ -88,9 +88,31 @@
 - Compared manual and scheduled jobs: manual execution enables a controlled first test, while the current job re-embeds all approved PDFs on each run and does not detect changes.
 - Distinguished an image tag from a digest: a tag can be moved to another image, while a digest identifies a specific image.
 
+## 28 December 2026
+
+### Pilot ingestion and validation
+
+- Deployed the manual `rag-poc-ingestion` Container Apps job from the verified `pilot-v2` image, configured managed-identity access to Blob Storage, the embedding model and Search, and connected logs to the existing Log Analytics workspace.
+- The first execution failed without a definitive error in the available logs. Updated the embedding endpoint to the supported Azure OpenAI URL, then ran the job successfully. The original failure cause was not confirmed.
+- Confirmed that `eu-rag-poc-index` contained 39 chunks. In Azure AI Search's Search Explorer JSON view, found the voluntary self-assessment questionnaire passage and compared it with physical page 5 of `2025_odm_methodology.pdf`. The passage matched, `page` was `5`, `source_url` ended in `#page=5`, and the chunk contained test group metadata. This verified one passage, not the whole PDF or group filtering.
+
+### Foundry agent and citation blocker
+
+- Created `eu-rag-advisor` in the Foundry portal using `gpt-4.1-mini`. Added the existing index through **Tools > Azure AI Search**, not as a separate Knowledge entry. The inspected agent version used `query_type: simple` (keyword search); hybrid retrieval has not been demonstrated.
+- Initial Playground calls failed with `tool_user_error`. Checked the traces and managed-identity permissions, then verified the `Search Index Data Contributor` and `Search Service Contributor` assignments. A later retry returned the expected answer about the voluntary self-assessment questionnaire, but its built-in citation opened the Search service instead of the PDF.
+- Checked the indexed `source_url` again in Search Explorer. Opening it directly returned `PublicAccessNotPermitted`; downloading the same PDF through the Azure portal succeeded. Blob public access remains disabled and must stay disabled.
+- Could not find a citation field-mapping control in the Foundry portal for this setup. The proposed next step is to register the existing index as a Foundry project index asset, map URL to `source_url`, title to `title`, and content to `content`, then point the Search tool at that asset. The mapping was not applied. Drafted a summary for the tech lead covering the failed citation, the checks already done, and the separate private PDF access requirement.
+
+### Learning
+
+- A successful ingestion run, a verified Search result, a correct Playground answer, and a working citation are separate checks. In this pilot the first three passed for one test case, but the citation did not.
+- The direct Azure AI Search tool retrieves from the existing index without a separate Foundry IQ knowledge base. Linking the index does not prove hybrid retrieval; check the configured query type.
+- A correct URL in Search does not mean Foundry uses it in the citation. The project index asset's field mapping tells the Search tool which existing fields to use without re-ingesting the PDF.
+- A citation URL identifies a document and page; it does not authorize access. An authorized portal download can verify the evidence without making the Blob public. Opening private PDFs from citation clicks would need a separate authenticated access path.
+
 ## Overall progress
 
-- **Available:** Foundry project, two model deployments, a shared free Search service, Blob Storage, one pilot PDF and a Basic container registry.
-- **Still to build:** Verify the Container Apps deployment and configure logging and job access to the Blob-hosted register, embedding model, Search index and image; connect the index to the Foundry agent and verify cross-region retrieval.
-- **Still to prove:** Accurate page citations, hybrid retrieval, simulated group-ID filtering, useful answers and appropriate abstention. The full evaluation workbook still needs review.
+- **Working pilot:** The Container Apps job indexed one PDF into 39 chunks, one page-5 passage was verified against the PDF, and the linked Foundry agent answered one pilot question.
+- **Current blocker:** The built-in citation points to the Search service instead of the PDF. Apply and verify citation field mapping without changing Blob public access. Use authorized portal access for manual PDF verification.
+- **Still to prove:** Clickable private page citations, hybrid retrieval, simulated group-ID filtering, and answer quality and abstention across reviewed questions. The full evaluation workbook still needs review.
 - **Cost controls:** Budget alerts are configured, but they do not stop charges. Confirm embedding and infrastructure costs before creating further resources.
