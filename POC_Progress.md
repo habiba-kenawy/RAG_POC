@@ -110,9 +110,28 @@
 - A correct URL in Search does not mean Foundry uses it in the citation. The project index asset's field mapping tells the Search tool which existing fields to use without re-ingesting the PDF.
 - A citation URL identifies a document and page; it does not authorize access. An authorized portal download can verify the evidence without making the Blob public. Opening private PDFs from citation clicks would need a separate authenticated access path.
 
+## 30 December 2026
+
+### Full-corpus ingestion
+
+- The user approved the remaining 12 documents for the POC. Uploaded those PDFs to the existing `raw-documents` Blob container and updated only the Blob-hosted draft register to mark all 13 documents `Approved for pilot` and `Include`. The original local register was left unchanged.
+- Verified that the register has 13 approved rows, no pending rows, and the intended three simulated group assignments: 11 shared documents, one fictional Entity A specialist document (`KB-005`), and one fictional Entity B specialist document (`KB-012`).
+- Checked the manual Container Apps job configuration: managed identity, existing verified image digest, and the intended register, embedding deployment, Search service and index settings were present.
+- Started execution `rag-poc-ingestion-cybbtu8`; it succeeded. The job reported 1,551 chunks indexed and zero stale chunks removed.
+- Verified the Search index contains all 1,551 chunks for 13 document IDs. Every chunk has a physical page value and a `source_url` fragment matching that page. Direct Search retrieved the known voluntary self-assessment questionnaire evidence on PDF page 5.
+- Tested each simulated Search group filter against the hosted register. The shared group returned the expected 11 documents; each specialist group returned only its expected document. This tests Search filtering only, not verified identity or authorization.
+- Measured `eu-rag-poc-index` at 22,161,698 bytes of storage and 10,099,328 bytes of vector index usage, below the Free index limit of 50 MiB. No paid Search tier was selected. Embedding spend was not separately measured.
+- The two factsheets each had one page with no extractable text (pages 140 and 148); `pypdf` also warned about malformed PDF objects in one report. No OCR was used.
+
+### Remaining end-to-end checks
+
+- The Foundry Playground citation still points to the Search service instead of a PDF. The user chose to proceed with ingestion and refine citations later; Blob public access remains disabled.
+- The last inspected Foundry Search tool used `query_type: simple`. Hybrid retrieval, Foundry-side group filtering, answer grounding, abstention, follow-up questions, clickable citations and the full draft evaluation set remain to be verified.
+- The evaluation workbook remains a draft; only two questions were reviewed. Do not treat the current direct Search checks as a complete answer-quality evaluation.
+
 ## Overall progress
 
-- **Working pilot:** The Container Apps job indexed one PDF into 39 chunks, one page-5 passage was verified against the PDF, and the linked Foundry agent answered one pilot question.
-- **Current blocker:** The built-in citation points to the Search service instead of the PDF. Apply and verify citation field mapping without changing Blob public access. Use authorized portal access for manual PDF verification.
-- **Still to prove:** Clickable private page citations, hybrid retrieval, simulated group-ID filtering, and answer quality and abstention across reviewed questions. The full evaluation workbook still needs review.
+- **Working pilot:** All 13 approved PDFs are indexed into 1,551 chunks. Index page metadata, one known page-specific evidence passage, and all three simulated Search group filters were verified.
+- **Current refinement:** Foundry's built-in citation still points to the Search service instead of a PDF, and the inspected query type is `simple`. Continue with Foundry retrieval and answer validation; do not make Blob data public.
+- **Still to prove:** Hybrid retrieval in Foundry, correct citation rendering, end-user answer grounding and abstention, follow-up behavior, and evaluation across reviewed questions. The workbook remains a draft.
 - **Cost controls:** Budget alerts are configured, but they do not stop charges. Confirm embedding and infrastructure costs before creating further resources.

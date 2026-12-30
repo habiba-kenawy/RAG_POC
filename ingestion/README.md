@@ -28,8 +28,24 @@ model usage, and costs require separate approval. The job needs:
   separately and verified for the Foundry hybrid-query path.
 
 Use managed identity and appropriately scoped roles rather than keys. The
-Search index has not yet been created, and the identity and query vectorizer
-permissions have not yet been configured.
+current POC index is `eu-rag-poc-index` on the existing Free Search service.
+The Container Apps job's managed identity successfully ingested the approved
+corpus. The index's vectorizer configuration is present, but live vectorizer
+calls and the Foundry hybrid-query path have not yet been verified.
+
+## Verified POC state
+
+As of 30 December 2026, the hosted register selects all 13 approved PDFs and
+the manual job has indexed 1,551 chunks. The latest index statistics were
+22,161,698 bytes of storage and 10,099,328 bytes of vector index usage, below
+the Free index limit of 50 MiB. Check the live statistics before future runs;
+do not switch to a paid tier without explicit approval.
+
+Direct Search checks confirmed page metadata and page-fragment URLs for every
+chunk, retrieved one known page-5 evidence passage, and verified the expected
+document sets for the three simulated group filters. Those filters do not
+verify user identity or provide real authorization. Foundry citation rendering,
+hybrid retrieval, and answer quality remain to be tested.
 
 Configure these environment variables (no secrets):
 
@@ -47,7 +63,9 @@ After all approved PDFs and embeddings have been prepared, the job uploads
 chunks and removes obsolete chunks with its `source_id`. Do not run multiple
 executions concurrently. A failed upload can leave partial changes, but
 obsolete chunks are not deleted after an upload failure; inspect the error
-and rerun. The job must not be used as a production authorization mechanism.
+and rerun. Each execution re-embeds the current approved corpus; it is not an
+incremental change detector. The job must not be used as a production
+authorization mechanism.
 
 ## Local checks
 
